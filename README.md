@@ -12,6 +12,7 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.6.0-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Paper](https://img.shields.io/badge/Paper-Under%20Review-orange.svg)](#-citation)
 [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Benchmarks-HuggingFace-yellow.svg)](https://huggingface.co/datasets/ximeng1996/RGB-T-REC)
+[![Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Exit--GeoNull--800-blue.svg)](https://huggingface.co/ximeng1996/Exit-GeoNull-800)
 
 **Official implementation of GeoNull — a dual-dimension tensor-augmentation operator that decouples cross-modal feature-matching direction and feature-injection magnitude inside a single scaled dot-product attention, fully compatible with FlashAttention-2.**
 
@@ -50,8 +51,7 @@ Both operators share one 4D homogeneous structure, retain the query self-decay t
 ## 🔥 News
 
 - **[2026-11]** Code, benchmark construction scripts, evaluation pipeline, and comparison-method implementations are released.
-- **[2026-11]** Benchmarks are available on [Hugging Face](https://huggingface.co/datasets/ximeng1996/RGB-T-REC).
-- **[Coming]** Pretrained checkpoints.
+- **[2026-12]** Benchmark and the **Exit-GeoNull-800** checkpoint are available on Hugging Face.
 
 ## 🧪 Benchmarks
 
@@ -178,36 +178,53 @@ pip install -e .
 
 > FlashAttention-2 is pinned to `2.7.4.post1`. If it fails to build, run training with `ATTN_IMPL=sdpa` (numerically equivalent fallback).
 
-## 🗂️ Data Preparation
+## 🗂️ Data & Checkpoints
 
-> **Benchmark on Hugging Face:** <https://huggingface.co/datasets/ximeng1996/RGB-T-REC>
->
-> - Multi-scenario RGB-T OD annotations and the LLVIP-REC subset (`Jsonl_person_only/`, `locany_recipe/`)
-> - Paired `Visible/` and `Thermal/` images
-> - Pretrained checkpoints: `https://huggingface.co/ximeng1996/GeoNull-LocateAnything-3B` *(coming soon)*
+| Asset | Hugging Face repository |
+|:--|:--|
+| Benchmark (images + annotations) | [**ximeng1996/RGB-T-REC**](https://huggingface.co/datasets/ximeng1996/RGB-T-REC) |
+| Exit-GeoNull-800 checkpoint | [**ximeng1996/Exit-GeoNull-800**](https://huggingface.co/ximeng1996/Exit-GeoNull-800) |
 
-The benchmark package is distributed via Hugging Face rather than this Git repository. Original RGB-T sources (LLVIP, VTUAV, KAIST, FLIR, M3FD, MFAD) remain subject to their own licenses.
-
-Expected layout:
-
+```bash
+hf download ximeng1996/RGB-T-REC --repo-type dataset --local-dir ./RGB-T-REC
+hf download ximeng1996/Exit-GeoNull-800 --local-dir ./Exit-GeoNull-800
 ```
+
+The dataset is stored in shards (`Visible/part_00..07`, `Thermal/part_00..07`,
+annotations in `OD_jsonl/`, plus `file_index.json`). Flatten it once:
+
+```bash
+cd RGB-T-REC
+for d in Visible Thermal; do
+  for part in "$d"/part_*; do mv -n "$part"/*.jpg "$d"/; rmdir "$part"; done
+done
+mv OD_jsonl Jsonl_person_only
+export RGBTREC_ROOT="$PWD"
+```
+
+Expected layout afterwards:
+
+```text
 $RGBTREC_ROOT/
 ├── Visible/{name}.jpg
 ├── Thermal/{name}.jpg
-└── Jsonl_person_only/
-    ├── det_train.jsonl
-    └── rec_train.jsonl
+├── Jsonl_person_only/{det,rec}_{train,test}.jsonl
+├── file_index.json
+└── locany_recipe/
+    ├── rgbt_det_rec_train_1x_ss.jsonl
+    └── rgbt_det_rec_train_1x.jsonl
 ```
 
-Build the instruction-tuning data:
+Build the instruction-tuning data (optional — prebuilt files are included):
 
 ```bash
-export RGBTREC_ROOT=/path/to/RGB-T-REC/All
-
-# Intra/Exit (single-stream, dual image slots → single LLM slot)
 python locany_recipe/build_det_rec_dataset.py \
     --out-dir locany_recipe --single-stream --repeat 1 --seed 42
 ```
+
+> The benchmark is distributed via Hugging Face rather than this Git repository.
+> Original RGB-T sources (LLVIP, VTUAV, KAIST, FLIR, M3FD, MFAD) remain subject to
+> their own licenses.
 
 ## 🚀 Training
 
@@ -232,8 +249,13 @@ Default protocol: 4× NVIDIA L40, batch size 128, 800 steps, 80 warmup, AdamW + 
 ## 📏 Evaluation
 
 ```bash
-# DET + REC on the unified benchmark
-BASE_DATA_DIR=/path/to/RGB-T-REC/All \
+# Evaluate the released Exit-GeoNull-800 checkpoint
+BASE_DATA_DIR=$RGBTREC_ROOT \
+MODELS="./Exit-GeoNull-800" \
+EVAL_TASK=both bash evaluation/run_eval_rgbt_locany.sh
+
+# Evaluate your own checkpoint
+BASE_DATA_DIR=$RGBTREC_ROOT \
 MODELS="runs/train_mm_rgbt_alignment/checkpoint-800" \
 EVAL_TASK=both bash evaluation/run_eval_rgbt_locany.sh
 
