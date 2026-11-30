@@ -3,10 +3,10 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "locate_anything"
-version = "1.0"
-description = "LocateAnything: Fast and High-Quality Vision-Language Grounding with Parallel Box Decoding"
-requires-python = ">=3.8"
+name = "geonull"
+version = "1.0.0"
+description = "GeoNull: Magnitude-Direction Decoupling in Cross-Modal Attention for RGB-T Visual Grounding"
+requires-python = ">=3.10"
 license = {file = "LICENSE"}
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -22,8 +22,9 @@ dependencies = ["transformers==4.57.1", "tokenizers==0.22.0", "safetensors==0.6.
 ]
 
 [project.urls]
-"Homepage" = "https://nvlabs.github.io/EAGLE/"
-"Bug Tracker" = "https://github.com/NVlabs/EAGLE/issues"
+"Homepage" = "https://github.com/chengximeng67/GeoNull"
+"Dataset" = "https://huggingface.co/datasets/ximeng1996/RGB-T-REC"
+"Model" = "https://huggingface.co/ximeng1996/Exit-GeoNull-800"
 
 [tool.setuptools.packages.find]
 include = ["eaglevl"]

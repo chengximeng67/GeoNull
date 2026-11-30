@@ -44,14 +44,14 @@ Both operators share one 4D homogeneous structure, retain the query self-decay t
 
 - **Unified operator, no auxiliary branches** — direction calibration and magnitude modulation emerge from one scaled dot-product attention.
 - **FlashAttention-2 native** — no dense 2D epipolar mask, no quadratic bias materialization.
-- **Consistent gains across architectures** — Intra-, Exit-, and Cascade-GeoNull all outperform ViPT, PEAFusion, UMFNet, DualVision, and Dual-Stream Concat.
+- **Consistent gains across architectures** — GeoNull improves over every other single-stream operator (PEAFusion, UMFNet, DualVision) at the same interaction depth; Exit-GeoNull achieves the best overall AP<sub>50</sub> with single-stream decoding.
 - **Pareto-optimal at the encoder exit** — best accuracy–latency trade-off on an NVIDIA L40 GPU.
 - **New benchmarks** — a multi-scenario RGB-T person detection benchmark (39,199 images / 124,995 boxes) and the LLVIP-REC referring-expression benchmark (28,065 queries, 1,333 test queries).
 
 ## 🔥 News
 
 - **[2026-11]** Code, benchmark construction scripts, evaluation pipeline, and comparison-method implementations are released.
-- **[2026-12]** Benchmark and the **Exit-GeoNull-800** checkpoint are available on Hugging Face.
+- **[2026-12]** [Benchmark](https://huggingface.co/datasets/ximeng1996/RGB-T-REC) and the [**Exit-GeoNull-800**](https://huggingface.co/ximeng1996/Exit-GeoNull-800) checkpoint are available on Hugging Face.
 
 ## 🧪 Benchmarks
 
@@ -151,12 +151,17 @@ GeoNull/
 │   ├── train_mm_rgbt_exit_geonull.sh     # Exit-GeoNull
 │   └── train_mm_rgbt_cascade_geonull.sh  # Cascade-GeoNull
 ├── comparisons/              # Reference implementations of compared methods
-│   ├── vipt/  peafusion/  umfnet/  dualvision/  dual_stream_concat/
+│   ├── vipt/
+│   ├── peafusion/
+│   ├── umfnet/
+│   ├── dualvision/
+│   └── dual_stream_concat/
 ├── analysis/                 # Attention-probe & figure scripts
 ├── tests/                    # Operator / alignment unit tests
 ├── assets/                   # README figures
 ├── LICENSE                   # NVIDIA License (non-commercial)
-└── NOTICE                    # Third-party attributions
+├── NOTICE                    # Third-party attributions
+└── README.md
 ```
 
 ## ⚙️ Installation
@@ -185,24 +190,38 @@ pip install -e .
 | Benchmark (images + annotations) | [**ximeng1996/RGB-T-REC**](https://huggingface.co/datasets/ximeng1996/RGB-T-REC) |
 | Exit-GeoNull-800 checkpoint | [**ximeng1996/Exit-GeoNull-800**](https://huggingface.co/ximeng1996/Exit-GeoNull-800) |
 
+### Download
+
 ```bash
+# run from the repository root
+pip install -U "huggingface_hub[cli]"        # provides the `hf` CLI
+
 hf download ximeng1996/RGB-T-REC --repo-type dataset --local-dir ./RGB-T-REC
 hf download ximeng1996/Exit-GeoNull-800 --local-dir ./Exit-GeoNull-800
 ```
 
-The dataset is stored in shards (`Visible/part_00..07`, `Thermal/part_00..07`,
-annotations in `OD_jsonl/`, plus `file_index.json`). Flatten it once:
+The dataset is stored in shards. Flatten the image folders and rename the
+annotation folder once:
 
 ```bash
 cd RGB-T-REC
+shopt -s nullglob
 for d in Visible Thermal; do
-  for part in "$d"/part_*; do mv -n "$part"/*.jpg "$d"/; rmdir "$part"; done
+  for part in "$d"/part_*; do
+    [ -d "$part" ] || continue
+    mv -n "$part"/*.jpg "$d"/
+    rmdir "$part"
+  done
 done
-mv OD_jsonl Jsonl_person_only
-export RGBTREC_ROOT="$PWD"
+[ -d OD_jsonl ] && mv OD_jsonl Jsonl_person_only
+cd ..
+export RGBTREC_ROOT="$PWD/RGB-T-REC"
 ```
 
-Expected layout afterwards:
+`file_index.json` maps each file name to its original shard path; it is only a
+convenience and is not required by the training code.
+
+Expected layout:
 
 ```text
 $RGBTREC_ROOT/
@@ -215,12 +234,21 @@ $RGBTREC_ROOT/
     └── rgbt_det_rec_train_1x.jsonl
 ```
 
-Build the instruction-tuning data (optional — prebuilt files are included):
+### Build the training recipe (once)
+
+The checked-in `locany_recipe/rgbt_det_rec_1x_ss_recipe.json` uses a relative
+`data/RGB-T-REC/All` path. Regenerate it against your own data root — the builder
+writes an **absolute** `annotation` path and the correct `root`:
 
 ```bash
+# run from the repository root
+export RGBTREC_ROOT=/absolute/path/to/RGB-T-REC
 python locany_recipe/build_det_rec_dataset.py \
     --out-dir locany_recipe --single-stream --repeat 1 --seed 42
 ```
+
+This validates every image, so it takes a few minutes. It reproduces the
+62,943-sample training file (`det 36,211 + rec 26,732`).
 
 > The benchmark is distributed via Hugging Face rather than this Git repository.
 > Original RGB-T sources (LLVIP, VTUAV, KAIST, FLIR, M3FD, MFAD) remain subject to
@@ -238,6 +266,9 @@ bash shell/train_mm_rgbt_exit_geonull.sh
 # Cascade-GeoNull: intra-encoder + encoder-exit stages
 bash shell/train_mm_rgbt_cascade_geonull.sh
 
+# Continue training from the released Exit-GeoNull-800 checkpoint
+MODEL_PATH=./Exit-GeoNull-800 bash shell/train_mm_rgbt_exit_geonull.sh
+
 # 1-step smoke test
 SMOKE=1 bash shell/train_mm_rgbt_alignment.sh
 ```
@@ -249,28 +280,33 @@ Default protocol: 4× NVIDIA L40, batch size 128, 800 steps, 80 warmup, AdamW + 
 ## 📏 Evaluation
 
 ```bash
+export BASE_DATA_DIR=/absolute/path/to/RGB-T-REC   # Visible/, Thermal/, Jsonl_person_only/
+
 # Evaluate the released Exit-GeoNull-800 checkpoint
-BASE_DATA_DIR=$RGBTREC_ROOT \
-MODELS="./Exit-GeoNull-800" \
-EVAL_TASK=both bash evaluation/run_eval_rgbt_locany.sh
+MODELS="./Exit-GeoNull-800" EVAL_TASK=both bash evaluation/run_eval_rgbt_locany.sh
 
 # Evaluate your own checkpoint
-BASE_DATA_DIR=$RGBTREC_ROOT \
-MODELS="runs/train_mm_rgbt_alignment/checkpoint-800" \
-EVAL_TASK=both bash evaluation/run_eval_rgbt_locany.sh
+MODELS="runs/train_mm_rgbt_alignment/checkpoint-800" EVAL_TASK=both bash evaluation/run_eval_rgbt_locany.sh
 
 # Only one task
-EVAL_TASK=det bash evaluation/run_eval_rgbt_locany.sh
-EVAL_TASK=rec bash evaluation/run_eval_rgbt_locany.sh
+MODELS="./Exit-GeoNull-800" EVAL_TASK=det bash evaluation/run_eval_rgbt_locany.sh
+MODELS="./Exit-GeoNull-800" EVAL_TASK=rec bash evaluation/run_eval_rgbt_locany.sh
 ```
 
-Results (`.jsonl` predictions and metrics) are written under `ROOT_OUTPUT_DIR` (default `./eval_rgbt`).
+The script reads `${BASE_DATA_DIR}/Jsonl_person_only/{det,rec}_test.jsonl` by
+default. Predictions and metrics are written under `ROOT_OUTPUT_DIR`
+(default `./eval_rgbt`).
 
 ## ✅ Tests
 
 ```bash
+pip install pytest
 python -m pytest tests -q
 ```
+
+The suite checks the Geo/Null operators, projection alignment, learning-rate
+subgroups, and single-stream exit behaviour. Some cases require CUDA
+(`torch.cuda.is_available()`) and a benchmark root in `DATA_ROOT`.
 
 ## 📝 Citation
 
@@ -287,7 +323,14 @@ python -m pytest tests -q
 
 ## 📜 License & Acknowledgements
 
-This repository is released under the **NVIDIA License (non-commercial research and evaluation use only)** — see [`LICENSE`](LICENSE). It contains code derived from NVIDIA LocateAnything / EAGLE; third-party components (Qwen2, LlamaFactory, DeepSpeed, OpenMMLab, cJSON, pycocotools, ViPT, PEAFusion) retain their original licenses, listed in [`NOTICE`](NOTICE).
+This repository is released under the **NVIDIA License** — free for non-commercial
+research and evaluation use only. Commercial use requires a separate license from
+NVIDIA. See [`LICENSE`](LICENSE) for the full terms.
+
+It contains code derived from NVIDIA LocateAnything / EAGLE. Third-party components
+(Qwen2, LlamaFactory, DeepSpeed, OpenMMLab, cJSON, pycocotools, ViPT, PEAFusion)
+retain their original licenses, listed in [`NOTICE`](NOTICE). The released
+`Exit-GeoNull-800` weights are distributed under the same NVIDIA License.
 
 We thank the authors of LocateAnything, EAGLE, ViPT, PEAFusion, UMFNet, and DualVision for their open research.
 
