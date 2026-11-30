@@ -1,19 +1,23 @@
 # ============================================================================
-# GeoNull: RGB-T Visual Grounding (LocateAnything-3B) 运行环境
+# GeoNull: RGB-T Visual Grounding (LocateAnything-3B) environment
 #
-# 基础环境: Python 3.10, CUDA 12.4
-# 安装步骤:
-#   1) 按本机 CUDA 装 PyTorch (示例为 cu124 官方索引):
+# Base environment: Python 3.10, CUDA 12.4
+# Setup:
+#   1) Install PyTorch matching your CUDA version (example uses the cu124 index):
 #        pip install torch==2.6.0 torchvision==0.21.0 \
 #            --index-url https://download.pytorch.org/whl/cu124
-#   2) 安装其余依赖:  pip install -r requirements.txt
-#   3) 以可编辑模式安装本仓:  pip install -e .
-#   4) 编译 COCO 评测扩展:   (cd evaluation/fastevaluate && pip install .)
+#   2) Install the remaining dependencies:
+#        pip install -r requirements.txt
+#   3) Install this repository in editable mode:
+#        pip install -e .
+#   4) Build the COCO evaluation extension:
+#        (cd evaluation/fastevaluate && pip install .)
 #
-# 版本取自论文实验所用的 conda 环境 (torch 2.6.0+cu124)。
+# Versions are taken from the conda environment used for the paper
+# (torch 2.6.0+cu124).
 # ============================================================================
 
-# ---------------- 模型与训练 ----------------
+# ---------------- Model & training ----------------
 torch==2.6.0
 torchvision==0.21.0
 transformers==4.57.1
@@ -21,8 +25,10 @@ tokenizers==0.22.0
 safetensors==0.6.2
 accelerate==1.5.2
 deepspeed==0.15.4
-# 论文使用 FlashAttention-2; 该包需与本机 torch/CUDA 严格匹配, 装不上时可用 --no-build-isolation 源码编译,
-# 或运行训练脚本时回退: ATTN_IMPL=sdpa bash shell/train_mm_rgbt_alignment.sh (数值差为 0)
+# FlashAttention-2 is used in the paper. It must match your local torch/CUDA
+# build; if it fails to install, build from source with --no-build-isolation,
+# or fall back at training time (numerically equivalent):
+#   ATTN_IMPL=sdpa bash shell/train_mm_rgbt_alignment.sh
 flash-attn==2.7.4.post1
 timm==1.0.27
 einops==0.8.1
@@ -34,7 +40,7 @@ Pillow==10.4.0
 tqdm==4.67.1
 sentencepiece==0.2.0
 
-# ---------------- 数据链 (训练集构建 / 帧解码) ----------------
+# ---------------- Data pipeline (dataset construction / frame decoding) ----------------
 datasets==4.3.0
 lmdb==2.2.0
 av==16.0.1
@@ -48,22 +54,25 @@ regex==2025.10.23
 python-dotenv==1.2.1
 requests
 packaging
-# eaglevl/train/tools.py 顶部 `from pynvml import ...` 依赖此包 (提供 pynvml 模块)
+# eaglevl/train/tools.py imports `from pynvml import ...` at the top;
+# this package provides the `pynvml` module.
 nvidia-ml-py
 
-# ---------------- 评测 ----------------
+# ---------------- Evaluation ----------------
 pycocotools==2.0.10
 shapely==2.1.2
 pyyaml==6.0.3
 pandas==2.3.3
 matplotlib==3.10.6
 
-# ---------------- 可选 (仅在对应开关/功能开启时需要) ----------------
-# wandb              训练日志上报
-# bitsandbytes       8bit 优化器分支 (eaglevl/train/trainer_monkey_patch.py)
-# magi_attention     flex_flash_attn 分支 (modeling_qwen2.py, 默认走 flash_attn)
-# llava              sp_utils 序列并行分支 (本仓训练路径不使用)
-# apex / deep_gemm   fp8_gemm 等可选加速分支
+# ---------------- Optional (only needed for the corresponding feature) ----------------
+# wandb              training-log reporting
+# bitsandbytes       8-bit optimizer branch (eaglevl/train/trainer_monkey_patch.py)
+# magi_attention     flex_flash_attn branch (modeling_qwen2.py; flash_attn is the default)
+# llava              sp_utils sequence-parallel branch (unused by this repo's training path)
+# apex / deep_gemm   fp8_gemm and other optional acceleration branches
 #
-# 注: comparisons/ 下 ViPT-main、PEAFusion-main 为对比方法的参考实现, 仅在直接运行其原始代码时
-#     才需要 detectron2 / mmcv / fvcore / easydict 等; 本仓对比训练走 eaglevl 内的等价算子实现, 不需要。
+# Note: comparisons/ViPT-main and comparisons/PEAFusion-main are reference
+# implementations of the compared methods. detectron2 / mmcv / fvcore /
+# easydict are only needed if you run their original code directly; this
+# repo's comparison training uses the equivalent operators inside eaglevl.

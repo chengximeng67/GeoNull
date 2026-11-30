@@ -59,27 +59,27 @@ Both operators share one 4D homogeneous structure, retain the query self-decay t
 
 Six public RGB-T datasets are unified into a single-category *person* detection benchmark, reformulated as natural-language instructions.
 
-| Subset | Images <sub>(train / test)</sub> | Boxes <sub>(train / test)</sub> |
-|:-------|----------------------------------:|--------------------------------:|
-| LLVIP  | 14,650 / 753 | 40,169 / 2,029 |
-| VTUAV  | 11,071 / 591 | 46,275 / 2,422 |
-| KAIST  | 3,888 / 446  | 7,820 / 969 |
-| FLIR   | 2,652 / 431  | 8,948 / 1,567 |
-| M3FD   | 2,395 / 401  | 7,617 / 1,259 |
-| MFAD   | 1,555 / 366  | 4,782 / 1,138 |
-| **Overall** | **36,211 / 2,988** | **115,611 / 9,384** |
+| Subset | Scenes | Images <sub>(train / test)</sub> | Boxes <sub>(train / test)</sub> |
+|:-------|:-------|----------------------------------:|--------------------------------:|
+| LLVIP  | Nighttime street pedestrians | 14,650 / 753 | 40,169 / 2,029 |
+| VTUAV  | Top-down UAV, dense small targets | 11,071 / 591 | 46,275 / 2,422 |
+| KAIST  | Vehicle-mounted, dynamic parallax | 3,888 / 446 | 7,820 / 969 |
+| FLIR   | Vehicle-mounted field scenes | 2,652 / 431 | 8,948 / 1,567 |
+| M3FD   | Glare, smoke occlusion, complex thermal sources | 2,395 / 401 | 7,617 / 1,259 |
+| MFAD   | Adverse-weather thermal scenes | 1,555 / 366 | 4,782 / 1,138 |
+| **Overall** | **6 datasets** | **36,211 / 2,988** | **115,611 / 9,384** |
 
 ### LLVIP-REC
 
 A four-attribute referring-expression benchmark built on LLVIP (8,754 train / 436 test images, no image-level overlap).
 
-| Subset | Queries <sub>(train / test)</sub> | Total | Avg. words |
-|:-------|----------------------------------:|------:|-----------:|
-| App     | 6,645 / 342 | 6,987 | 13.93 |
-| App+Pose| 6,662 / 358 | 7,020 | 17.18 |
-| App+Loc | 6,712 / 314 | 7,026 | 17.57 |
-| Full    | 6,713 / 319 | 7,032 | 20.40 |
-| **Overall** | **26,732 / 1,333** | **28,065** | **17.28** |
+| Subset | Focus | Queries <sub>(train / test)</sub> | Total | Avg. words |
+|:-------|:------|----------------------------------:|------:|-----------:|
+| App | Clothing color & texture | 6,645 / 342 | 6,987 | 13.93 |
+| App+Pose | Low-light pose completion | 6,662 / 358 | 7,020 | 17.18 |
+| App+Loc | Bimodal spatial reference | 6,712 / 314 | 7,026 | 17.57 |
+| Full | All three attributes | 6,713 / 319 | 7,032 | 20.40 |
+| **Overall** | **4 subsets** | **26,732 / 1,333** | **28,065** | **17.28** |
 
 <p align="center">
 <img src="assets/dataset_overview.png" width="70%" alt="Dataset overview" />
@@ -89,24 +89,24 @@ A four-attribute referring-expression benchmark built on LLVIP (8,754 train / 43
 
 ### Object Detection — Overall (%)
 
-| Method | AP<sub>50</sub> ↑ | AP<sub>50:95</sub> ↑ |
-|:--|--:|--:|
-| RGB-Only Baseline | 53.14 | 23.24 |
-| Dual-Stream Concat | 66.41 | **32.90** |
-| ViPT (CVPR'23) | 53.40 | 23.69 |
-| **Intra-encoder** | | |
-| PEAFusion-Intra | 54.84 | 24.13 |
-| UMFNet-Intra | 57.75 | 27.04 |
-| **Intra-GeoNull (Ours)** | 60.79 | 27.86 |
-| **Encoder-exit** | | |
-| PEAFusion-Exit | 52.16 | 22.77 |
-| UMFNet-Exit | 58.69 | 27.24 |
-| DualVision-Exit | 65.42 | 32.63 |
-| **Exit-GeoNull (Ours)** | **66.79** | 32.79 |
-| **Cascade** | | |
-| **Cascade-GeoNull (Ours)** | 66.11 | 32.63 |
+| Method | LLVIP | VTUAV | KAIST | FLIR | M3FD | MFAD | Overall AP<sub>50</sub> | Overall AP<sub>50:95</sub> |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| RGB-Only Baseline | 76.23 | 37.84 | 53.57 | 47.48 | 41.73 | 43.78 | 53.14 | 23.24 |
+| Dual-Stream Concat | **89.64** | **74.73** | 55.80 | 57.31 | 60.42 | 44.40 | 66.41 | **32.90** |
+| ViPT (CVPR'23) | 77.65 | 39.87 | 53.30 | 47.46 | 44.07 | 41.93 | 53.40 | 23.69 |
+| **Intra-encoder** | | | | | | | | |
+| PEAFusion-Intra | 78.94 | 39.43 | 54.56 | 48.58 | 42.36 | 44.85 | 54.84 | 24.13 |
+| UMFNet-Intra | 82.77 | 56.18 | 53.71 | 50.17 | 46.81 | 40.91 | 57.75 | 27.04 |
+| **Intra-GeoNull (Ours)** | 87.17 | 57.28 | 60.85 | 49.75 | 47.69 | 43.37 | 60.79 | 27.86 |
+| **Encoder-exit** | | | | | | | | |
+| PEAFusion-Exit | 77.41 | 39.17 | 52.58 | 45.00 | 37.42 | 43.37 | 52.16 | 22.77 |
+| UMFNet-Exit | 81.64 | 54.82 | 57.13 | 49.15 | 47.29 | **45.89** | 58.69 | 27.24 |
+| DualVision-Exit | 87.78 | 70.55 | 59.25 | 55.33 | **62.47** | 40.53 | 65.42 | 32.63 |
+| **Exit-GeoNull (Ours)** | 87.67 | 70.18 | **62.73** | **58.50** | 60.78 | 44.37 | **66.79** | 32.79 |
+| **Cascade** | | | | | | | | |
+| **Cascade-GeoNull (Ours)** | 88.70 | 70.70 | 60.64 | 55.10 | 59.45 | 42.96 | 66.11 | 32.63 |
 
-<sub>Bold = best per column. ↑ higher is better.</sub>
+<sub>First six columns: AP<sub>50</sub> per subset. Last two: overall AP<sub>50</sub> and AP<sub>50:95</sub>. Bold = best per column.</sub>
 
 ### Referring Expression Comprehension — LLVIP-REC Acc@0.5 (%)
 
@@ -188,10 +188,10 @@ pip install -e .
 
 ## 🗂️ Data & Checkpoints
 
-| Asset | Hugging Face repository |
-|:--|:--|
-| Benchmark (images + annotations) | [**ximeng1996/RGB-T-REC**](https://huggingface.co/datasets/ximeng1996/RGB-T-REC) |
-| Exit-GeoNull-800 checkpoint | [**ximeng1996/Exit-GeoNull-800**](https://huggingface.co/ximeng1996/Exit-GeoNull-800) |
+| Asset | Repository | Contents |
+|:--|:--|:--|
+| Benchmark | [**ximeng1996/RGB-T-REC**](https://huggingface.co/datasets/ximeng1996/RGB-T-REC) | 39,199 RGB/TIR pairs, OD + REC annotations, training recipes |
+| Checkpoint | [**ximeng1996/Exit-GeoNull-800**](https://huggingface.co/ximeng1996/Exit-GeoNull-800) | Exit-GeoNull-800 (3B), 2 safetensors shards, tokenizer & configs |
 
 ### Download
 

@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite the paper below."
+title: "GeoNull: Magnitude-Direction Decoupling in Cross-Modal Attention for RGB-T Visual Grounding"
+authors:
+  - family-names: Cheng
+    given-names: Ximeng
+  - family-names: Zhu
+    given-names: Qiaonan
+  - family-names: Cao
+    given-names: Yichao
+  - family-names: Lu
+    given-names: Xiaobo
+version: 1.0.0
+date-released: "2026-12-01"
+repository-code: "https://github.com/chengximeng67/GeoNull"
+preferred-citation:
+  type: article
+  title: "GeoNull: Magnitude-Direction Decoupling in Cross-Modal Attention for RGB-T Visual Grounding"
+  authors:
+    - family-names: Cheng
+      given-names: Ximeng
+    - family-names: Zhu
+      given-names: Qiaonan
+    - family-names: Cao
+      given-names: Yichao
+    - family-names: Lu
+      given-names: Xiaobo
+  journal: "Information Fusion"
+  year: 2026
