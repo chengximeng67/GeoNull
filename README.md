@@ -16,6 +16,8 @@
 
 **Official implementation of GeoNull — a dual-dimension tensor-augmentation operator that decouples cross-modal feature-matching direction and feature-injection magnitude inside a single scaled dot-product attention, fully compatible with FlashAttention-2.**
 
+**Artifacts:** [Code](https://github.com/chengximeng67/GeoNull) · [Dataset](https://huggingface.co/datasets/ximeng1996/RGB-T-REC) · [Weights](https://huggingface.co/ximeng1996/Exit-GeoNull-800)
+
 </div>
 
 ---
