@@ -1,0 +1,56 @@
+NOTICE
+======
+
+This repository contains code derived from several upstream projects.
+The root LICENSE file (NVIDIA License) governs the NVIDIA-derived portions
+of this repository; redistribution and use are limited to non-commercial
+research and evaluation purposes.
+
+Third-party components
+----------------------
+
+1. NVIDIA LocateAnything / EAGLE-derived code
+   Files carrying the header "Copyright (c) 2026, NVIDIA CORPORATION" and
+   the eaglevl/ package layout are derived from NVIDIA LocateAnything and
+   EAGLE. Governed by the root LICENSE (NVIDIA License, non-commercial).
+
+2. Qwen2 modeling / tokenization code
+   eaglevl/model/locany/{modeling_qwen2,configuration_qwen2,tokenization_qwen2*}.py,
+   eaglevl/utils/locany/ (same files), and copies under comparisons/.
+   Copyright 2024 The Qwen team, Alibaba Group and the HuggingFace Inc. team.
+   Licensed under the Apache License, Version 2.0.
+
+3. LlamaFactory
+   eaglevl/train/tools.py (and copies under comparisons/).
+   Copyright 2024 the LlamaFactory team. Apache License, Version 2.0.
+
+4. Microsoft DeepSpeed
+   eaglevl/sp_utils/all_to_all.py. Copyright (c) Microsoft Corporation. MIT License.
+
+5. OpenMMLab
+   eaglevl/sp_utils/attention.py. Copyright (c) OpenMMLab. Apache License, Version 2.0.
+
+6. OpenGVLab
+   eaglevl/model/locany/configuration_locateanything.py (and copies).
+   Copyright (c) 2023 OpenGVLab.
+
+7. fastevaluate (evaluation/fastevaluate/)
+   - cJSON: Copyright (c) 2009-2017 Dave Gamble and cJSON contributors. MIT License.
+   - maskApi / cocoeval: Microsoft COCO Toolbox, code by Piotr Dollar and
+     Tsung-Yi Lin. Simplified BSD License.
+   No separate license file is bundled for these; the original headers are kept.
+
+8. ViPT reference implementation (comparisons/vipt/ViPT-main/)
+   Copyright (c) 2023 Jiawen Zhu. MIT License. See
+   comparisons/vipt/ViPT-main/LICENSE.
+
+9. PEAFusion reference implementation (comparisons/peafusion/PEAFusion-main/)
+   Copyright (c) 2024 Autonomous Systems Lab. MIT License. See
+   comparisons/peafusion/PEAFusion-main/LICENSE.
+
+Datasets
+--------
+This repository does NOT redistribute any dataset images or annotations.
+Datasets used for training/evaluation (e.g. FLIR, KAIST, LLVIP, M3FD, VTUAV)
+remain subject to their own licenses and terms of use; users must obtain them
+from the original providers.

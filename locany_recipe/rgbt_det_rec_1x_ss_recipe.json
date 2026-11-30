@@ -1,0 +1,9 @@
+{
+  "rgbt_det_rec_1x_ss": {
+    "annotation": "locany_recipe/rgbt_det_rec_train_1x_ss.jsonl",
+    "root": "data/RGB-T-REC/All",
+    "repeat_time": 1.0,
+    "data_augment": false,
+    "single_stream": true
+  }
+}

@@ -1,20 +1,264 @@
-# GeoNull: Magnitude-Direction Decoupling in Cross-Modal Attention for RGB-T Visual Grounding
+<div align="center">
 
-Official repository for the paper **"GeoNull: Magnitude-Direction Decoupling in Cross-Modal Attention for RGB-T Visual Grounding"**.
+# GeoNull
 
-## Status
-- [x] Paper submitted (under review)
-- [ ] Training & inference code for GeoNull (LocateAnything-3B)
-- [ ] Multi-scenario RGB-T Object Detection benchmark annotations & cleaning scripts
-- [ ] LLVIP-REC referring expression comprehension benchmark & evaluation scripts
-- [ ] Pretrained checkpoints
+### Magnitude–Direction Decoupling in Cross-Modal Attention for RGB-T Visual Grounding
 
-Code, benchmarks, and model weights will be released here upon paper acceptance.
+**Ximeng Cheng** · **Qiaonan Zhu** · **Yichao Cao** · **Xiaobo Lu**
 
-## Overview
-We propose the **Geometry-Null Operator (GeoNull)** via dual-dimension tensor augmentation to decouple cross-modal matching direction and feature injection magnitude within a single scaled dot-product attention operation:
-- **Epipolar Geometry Operator (Geo):** Reformulates epipolar Mahalanobis distance bias into a 4D homogeneous query-key inner product.
-- **Null-State Gating Operator (Null):** Appends a zero-valued null token with a learnable per-head threshold to modulate thermal feature injection without static output bias, preserving FlashAttention-2 compatibility.
+[![License](https://img.shields.io/badge/License-NVIDIA%20Non--Commercial-8b0000.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![CUDA](https://img.shields.io/badge/CUDA-12.4-76B900.svg?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.6.0-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Paper](https://img.shields.io/badge/Paper-Under%20Review-orange.svg)](#-citation)
+[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Benchmarks-HuggingFace-yellow.svg)](https://huggingface.co/chengximeng67)
 
-## Contact
-For questions regarding the paper or benchmarks, please contact the corresponding author: Xiaobo Lu (`xblu2013@126.com`).
+**Official implementation of GeoNull — a dual-dimension tensor-augmentation operator that decouples cross-modal feature-matching direction and feature-injection magnitude inside a single scaled dot-product attention, fully compatible with FlashAttention-2.**
+
+</div>
+
+---
+
+![GeoNull framework overview](assets/framework_overview.png)
+
+<p align="center"><i>Overview of GeoNull. (a) Single-stream LVLM pipeline that drops the TIR stream before the language decoder. (b) Intra- vs. Exit-GeoNull interaction architectures. (c) The GeoNull operator combining Epipolar Geo calibration, a +1 null-token online softmax, and Soft Gating <code>G = 1 − α<sub>null</sub></code>.</i></p>
+
+## 📖 Overview
+
+Extending Large Vision-Language Models to visible–thermal infrared (RGB-T) visual grounding requires **enhancing thermal contours while preserving discriminative RGB appearance details**. In cross-attention, two problems are entangled:
+
+- **Cross-modal non-rigid spatial misalignment** makes feature matching unreliable;
+- **Fixed-weight aggregation** injects textureless thermal features into thermally responsive regions and degrades appearance details.
+
+**GeoNull** solves both inside the attention operator:
+
+| Operator | Axis | What it does |
+|---|---|---|
+| **Geo** — Epipolar Geometry | feature dimension | Reformulates the epipolar Mahalanobis distance bias as a query–key inner product via an **upper-bound-preserving 4D homogeneous decomposition**, calibrating matching direction along the 1D epipolar line. |
+| **Null** — Null-State Gating | sequence dimension | Appends a **zero-valued null token** with a learnable gating threshold to modulate injection magnitude, without static output bias or extra gating sub-networks. |
+
+Both operators share one 4D homogeneous structure, retain the query self-decay term, and stay **fully compatible with on-chip online tiling kernels (FlashAttention-2)**.
+
+## ✨ Highlights
+
+- **Unified operator, no auxiliary branches** — direction calibration and magnitude modulation emerge from one scaled dot-product attention.
+- **FlashAttention-2 native** — no dense 2D epipolar mask, no quadratic bias materialization.
+- **Consistent gains across architectures** — Intra-, Exit-, and Cascade-GeoNull all outperform ViPT, PEAFusion, UMFNet, DualVision, and Dual-Stream Concat.
+- **Pareto-optimal at the encoder exit** — best accuracy–latency trade-off on an NVIDIA L40 GPU.
+- **New benchmarks** — a multi-scenario RGB-T person detection benchmark (39,199 images / 124,995 boxes) and the LLVIP-REC referring-expression benchmark (28,065 queries, 1,333 test queries).
+
+## 🔥 News
+
+- **[2026-11]** Code, benchmark construction scripts, evaluation pipeline, and comparison-method implementations are released.
+- **[Coming]** Pretrained checkpoints and Hugging Face dataset mirrors.
+
+## 🧪 Benchmarks
+
+### Multi-scenario RGB-T Object Detection
+
+Six public RGB-T datasets are unified into a single-category *person* detection benchmark, reformulated as natural-language instructions.
+
+| Dataset | Train Images | Test Images | Train Boxes | Test Boxes |
+|:--|--:|--:|--:|--:|
+| LLVIP | 14,650 | 753 | 40,169 | 2,029 |
+| VTUAV | 11,071 | 591 | 46,275 | 2,422 |
+| KAIST | 3,888 | 446 | 7,820 | 969 |
+| FLIR | 2,652 | 431 | 8,948 | 1,567 |
+| M3FD | 2,395 | 401 | 7,617 | 1,259 |
+| MFAD | 1,555 | 366 | 4,782 | 1,138 |
+| **Overall** | **36,211** | **2,988** | **115,611** | **9,384** |
+
+### LLVIP-REC
+
+A four-attribute referring-expression benchmark built on LLVIP (8,754 train / 436 test images, no image-level overlap).
+
+| Attribute Subset | Train Queries | Test Queries | Total | Avg. Words |
+|:--|--:|--:|--:|--:|
+| App | 6,645 | 342 | 6,987 | 13.93 |
+| App+Pose | 6,662 | 358 | 7,020 | 17.18 |
+| App+Loc | 6,712 | 314 | 7,026 | 17.57 |
+| Full | 6,713 | 319 | 7,032 | 20.40 |
+| **Overall** | **26,732** | **1,333** | **28,065** | **17.28** |
+
+<p align="center">
+<img src="assets/dataset_overview.png" width="70%" alt="Dataset overview" />
+</p>
+
+## 📊 Results
+
+### Object Detection — Overall (%)
+
+| Method | AP<sub>50</sub> ↑ | AP<sub>50:95</sub> ↑ |
+|:--|--:|--:|
+| RGB-Only Baseline | 53.14 | 23.24 |
+| Dual-Stream Concat | 66.41 | **32.90** |
+| ViPT (CVPR'23) | 53.40 | 23.69 |
+| PEAFusion-Intra | 54.84 | 24.13 |
+| UMFNet-Intra | 57.75 | 27.04 |
+| **Intra-GeoNull (Ours)** | 60.79 | 27.86 |
+| PEAFusion-Exit | 52.16 | 22.77 |
+| UMFNet-Exit | 58.69 | 27.24 |
+| DualVision-Exit | 65.42 | 32.63 |
+| **Exit-GeoNull (Ours)** | **66.79** | 32.79 |
+| **Cascade-GeoNull (Ours)** | 66.11 | 32.63 |
+
+### Referring Expression Comprehension — LLVIP-REC Acc@0.5 (%)
+
+| Method | App | App+Pose | App+Loc | Full | Overall |
+|:--|--:|--:|--:|--:|--:|
+| RGB-Only Baseline | 71.64 | 71.79 | 79.94 | 84.64 | 76.74 |
+| Dual-Stream Concat | 69.88 | 74.58 | 82.48 | 84.95 | 77.72 |
+| ViPT (CVPR'23) | 71.64 | 74.58 | 80.25 | 83.07 | 77.19 |
+| PEAFusion-Intra | 71.93 | 70.95 | 82.17 | 83.70 | 76.89 |
+| UMFNet-Intra | 72.22 | 74.30 | 83.12 | 82.45 | 77.79 |
+| **Intra-GeoNull (Ours)** | 71.93 | **74.86** | 82.17 | 85.58 | 78.39 |
+| PEAFusion-Exit | 71.05 | 71.51 | 77.71 | 84.64 | 75.99 |
+| UMFNet-Exit | 71.64 | 73.46 | 77.71 | 85.58 | 76.89 |
+| DualVision-Exit | 69.88 | 73.18 | 83.12 | 84.64 | 77.42 |
+| **Exit-GeoNull (Ours)** | **75.44** | 72.35 | 83.12 | **86.21** | **78.99** |
+| **Cascade-GeoNull (Ours)** | 73.39 | 74.02 | **83.76** | 85.89 | **78.99** |
+
+<p align="center">
+<img src="assets/pareto_bubble.png" width="72%" alt="Accuracy-latency Pareto" />
+</p>
+
+## 📁 Repository Structure
+
+```
+GeoNull/
+├── eaglevl/                  # Core model, training loop, operators
+│   ├── model/                # LocateAnything / ViT / Qwen2 backbones
+│   ├── utils/locany/         # Geo & Null operators, processors
+│   └── train/                # Finetuning pipeline
+├── LocateAnything-3B/        # Standalone modeling files for the base model
+├── evaluation/               # DET / REC inference + COCO-style metrics
+│   └── fastevaluate/         # Fast C++ COCO evaluator
+├── locany_recipe/            # Benchmark construction & training recipes
+│   └── build_det_rec_dataset.py
+├── shell/                    # Training entry points
+│   ├── train_mm_rgbt_alignment.sh        # Intra-GeoNull
+│   ├── train_mm_rgbt_exit_geonull.sh     # Exit-GeoNull
+│   └── train_mm_rgbt_cascade_geonull.sh  # Cascade-GeoNull
+├── comparisons/              # Reference implementations of compared methods
+│   ├── vipt/  peafusion/  umfnet/  dualvision/  dual_stream_concat/
+├── analysis/                 # Attention-probe & figure scripts
+├── tests/                    # Operator / alignment unit tests
+├── assets/                   # README figures
+├── LICENSE                   # NVIDIA License (non-commercial)
+└── NOTICE                    # Third-party attributions
+```
+
+## ⚙️ Installation
+
+```bash
+conda create -n geonull python=3.10 -y
+conda activate geonull
+
+# PyTorch (match your CUDA; this repo is validated with CUDA 12.4)
+pip install torch==2.6.0 torchvision==0.21.0 \
+    --index-url https://download.pytorch.org/whl/cu124
+
+pip install -r requirements.txt
+pip install -e .
+
+# Build the fast COCO evaluator
+(cd evaluation/fastevaluate && pip install .)
+```
+
+> FlashAttention-2 is pinned to `2.7.4.post1`. If it fails to build, run training with `ATTN_IMPL=sdpa` (numerically equivalent fallback).
+
+## 🗂️ Data Preparation
+
+> **Hugging Face placeholders — links will be activated upon release.**
+>
+> - Multi-scenario RGB-T OD benchmark: `https://huggingface.co/datasets/chengximeng67/RGB-T-REC` *(placeholder)*
+> - LLVIP-REC benchmark: `https://huggingface.co/datasets/chengximeng67/LLVIP-REC` *(placeholder)*
+> - Pretrained checkpoints: `https://huggingface.co/chengximeng67/GeoNull-LocateAnything-3B` *(placeholder)*
+
+Datasets are **not** redistributed in this repository; obtain the original RGB-T sources (LLVIP, VTUAV, KAIST, FLIR, M3FD, MFAD) under their own licenses.
+
+Expected layout:
+
+```
+$RGBTREC_ROOT/
+├── Visible/{name}.jpg
+├── Thermal/{name}.jpg
+└── Jsonl_person_only/
+    ├── det_train.jsonl
+    └── rec_train.jsonl
+```
+
+Build the instruction-tuning data:
+
+```bash
+export RGBTREC_ROOT=/path/to/RGB-T-REC/All
+
+# Intra/Exit (single-stream, dual image slots → single LLM slot)
+python locany_recipe/build_det_rec_dataset.py \
+    --out-dir locany_recipe --single-stream --repeat 1 --seed 42
+```
+
+## 🚀 Training
+
+```bash
+# Intra-GeoNull (default): Geo + Null at all 27 encoder layers
+bash shell/train_mm_rgbt_alignment.sh
+
+# Exit-GeoNull: 3 cross-attention fusion blocks at the encoder exit
+bash shell/train_mm_rgbt_exit_geonull.sh
+
+# Cascade-GeoNull: intra-encoder + encoder-exit stages
+bash shell/train_mm_rgbt_cascade_geonull.sh
+
+# 1-step smoke test
+SMOKE=1 bash shell/train_mm_rgbt_alignment.sh
+```
+
+Common overrides: `CUDA_VISIBLE_DEVICES`, `MODEL_PATH`, `META_PATH`, `MAX_STEPS`, `SAVE_STEPS`, `ABL_OUTPUT_DIR`.
+
+Default protocol: 4× NVIDIA L40, batch size 128, 800 steps, 80 warmup, AdamW + cosine, lr `1e-5` (backbone) / `1e-4` (added modules), seed 42, FlashAttention-2.
+
+## 📏 Evaluation
+
+```bash
+# DET + REC on the unified benchmark
+BASE_DATA_DIR=/path/to/RGB-T-REC/All \
+MODELS="runs/train_mm_rgbt_alignment/checkpoint-800" \
+EVAL_TASK=both bash evaluation/run_eval_rgbt_locany.sh
+
+# Only one task
+EVAL_TASK=det bash evaluation/run_eval_rgbt_locany.sh
+EVAL_TASK=rec bash evaluation/run_eval_rgbt_locany.sh
+```
+
+Results (`.jsonl` predictions and metrics) are written under `ROOT_OUTPUT_DIR` (default `./eval_rgbt`).
+
+## ✅ Tests
+
+```bash
+python -m pytest tests -q
+```
+
+## 📝 Citation
+
+```bibtex
+@article{cheng2026geonull,
+  title   = {GeoNull: Magnitude-Direction Decoupling in Cross-Modal Attention
+             for RGB-T Visual Grounding},
+  author  = {Cheng, Ximeng and Zhu, Qiaonan and Cao, Yichao and Lu, Xiaobo},
+  journal = {Information Fusion},
+  year    = {2026},
+  note    = {Under review}
+}
+```
+
+## 📜 License & Acknowledgements
+
+This repository is released under the **NVIDIA License (non-commercial research and evaluation use only)** — see [`LICENSE`](LICENSE). It contains code derived from NVIDIA LocateAnything / EAGLE; third-party components (Qwen2, LlamaFactory, DeepSpeed, OpenMMLab, cJSON, pycocotools, ViPT, PEAFusion) retain their original licenses, listed in [`NOTICE`](NOTICE).
+
+We thank the authors of LocateAnything, EAGLE, ViPT, PEAFusion, UMFNet, and DualVision for their open research.
+
+## 📬 Contact
+
+- **Corresponding author:** Xiaobo Lu — `xblu2013@126.com`
+- **Issues:** please open a GitHub issue for code/benchmark questions.

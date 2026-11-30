@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "locate_anything"
+version = "1.0"
+description = "LocateAnything: Fast and High-Quality Vision-Language Grounding with Parallel Box Decoding"
+requires-python = ">=3.8"
+license = {file = "LICENSE"}
+classifiers = [
+    "Programming Language :: Python :: 3",
+]
+
+# 完整环境见 requirements.txt (含 torch / flash-attn 等需按 CUDA 版本安装的包)
+dependencies = ["transformers==4.57.1", "tokenizers==0.22.0", "safetensors==0.6.2",
+    "accelerate==1.5.2", "deepspeed==0.15.4", "peft==0.12.0",
+    "numpy>=1.25,<2", "scipy>=1.10.0", "einops", "timm>=1.0.11",
+    "lmdb", "requests", "packaging", "python-dotenv", "datasets>=2.21.0",
+    "av", "decord", "liger_kernel==0.3.1", "filetype", "bitstring",
+    "ebmlite", "sortedcontainers", "opencv-python-headless", "pyyaml"
+]
+
+[project.urls]
+"Homepage" = "https://nvlabs.github.io/EAGLE/"
+"Bug Tracker" = "https://github.com/NVlabs/EAGLE/issues"
+
+[tool.setuptools.packages.find]
+include = ["eaglevl"]
+exclude = ["tools", "data*", "benchmark*", "docs", "dist*", "playground*", "scripts*", "shell*", "work_dirs*", "pretrained*", "vid_playground*", "wandb*", "vlmeval*", "internel*", "streamlit*"]
+
+[tool.wheel]
+exclude = ["tools", "data*", "benchmark*", "docs", "dist*", "playground*", "scripts*", "shell*", "work_dirs*", "pretrained*", "vid_playground*", "wandb*", "vlmeval*", "internel*", "streamlit*"]

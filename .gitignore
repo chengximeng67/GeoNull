@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Training / evaluation outputs
+runs/
+outputs/
+eval_rgbt/
+eval_rec/
+wandb/
+*.log
+
+# Local data & generated annotations
+data/
+locany_recipe/*.jsonl
+!locany_recipe/*_recipe.json
+
+# Env
+.env
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
