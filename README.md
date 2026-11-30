@@ -11,7 +11,7 @@
 [![CUDA](https://img.shields.io/badge/CUDA-12.4-76B900.svg?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.6.0-EE4C2C.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Paper](https://img.shields.io/badge/Paper-Under%20Review-orange.svg)](#-citation)
-[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Benchmarks-HuggingFace-yellow.svg)](https://huggingface.co/chengximeng67)
+[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Benchmarks-HuggingFace-yellow.svg)](https://huggingface.co/datasets/ximeng1996/RGB-T-REC)
 
 **Official implementation of GeoNull — a dual-dimension tensor-augmentation operator that decouples cross-modal feature-matching direction and feature-injection magnitude inside a single scaled dot-product attention, fully compatible with FlashAttention-2.**
 
@@ -50,7 +50,8 @@ Both operators share one 4D homogeneous structure, retain the query self-decay t
 ## 🔥 News
 
 - **[2026-11]** Code, benchmark construction scripts, evaluation pipeline, and comparison-method implementations are released.
-- **[Coming]** Pretrained checkpoints and Hugging Face dataset mirrors.
+- **[2026-11]** Benchmarks are available on [Hugging Face](https://huggingface.co/datasets/ximeng1996/RGB-T-REC).
+- **[Coming]** Pretrained checkpoints.
 
 ## 🧪 Benchmarks
 
@@ -169,13 +170,13 @@ pip install -e .
 
 ## 🗂️ Data Preparation
 
-> **Hugging Face placeholders — links will be activated upon release.**
+> **Benchmark on Hugging Face:** <https://huggingface.co/datasets/ximeng1996/RGB-T-REC>
 >
-> - Multi-scenario RGB-T OD benchmark: `https://huggingface.co/datasets/chengximeng67/RGB-T-REC` *(placeholder)*
-> - LLVIP-REC benchmark: `https://huggingface.co/datasets/chengximeng67/LLVIP-REC` *(placeholder)*
-> - Pretrained checkpoints: `https://huggingface.co/chengximeng67/GeoNull-LocateAnything-3B` *(placeholder)*
+> - Multi-scenario RGB-T OD annotations and the LLVIP-REC subset (`Jsonl_person_only/`, `locany_recipe/`)
+> - Paired `Visible/` and `Thermal/` images
+> - Pretrained checkpoints: `https://huggingface.co/ximeng1996/GeoNull-LocateAnything-3B` *(coming soon)*
 
-Datasets are **not** redistributed in this repository; obtain the original RGB-T sources (LLVIP, VTUAV, KAIST, FLIR, M3FD, MFAD) under their own licenses.
+The benchmark package is distributed via Hugging Face rather than this Git repository. Original RGB-T sources (LLVIP, VTUAV, KAIST, FLIR, M3FD, MFAD) remain subject to their own licenses.
 
 Expected layout:
 
