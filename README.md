@@ -59,27 +59,27 @@ Both operators share one 4D homogeneous structure, retain the query self-decay t
 
 Six public RGB-T datasets are unified into a single-category *person* detection benchmark, reformulated as natural-language instructions.
 
-| Dataset | Train Images | Test Images | Train Boxes | Test Boxes |
-|:--|--:|--:|--:|--:|
-| LLVIP | 14,650 | 753 | 40,169 | 2,029 |
-| VTUAV | 11,071 | 591 | 46,275 | 2,422 |
-| KAIST | 3,888 | 446 | 7,820 | 969 |
-| FLIR | 2,652 | 431 | 8,948 | 1,567 |
-| M3FD | 2,395 | 401 | 7,617 | 1,259 |
-| MFAD | 1,555 | 366 | 4,782 | 1,138 |
-| **Overall** | **36,211** | **2,988** | **115,611** | **9,384** |
+| Subset | Images <sub>(train / test)</sub> | Boxes <sub>(train / test)</sub> |
+|:-------|----------------------------------:|--------------------------------:|
+| LLVIP  | 14,650 / 753 | 40,169 / 2,029 |
+| VTUAV  | 11,071 / 591 | 46,275 / 2,422 |
+| KAIST  | 3,888 / 446  | 7,820 / 969 |
+| FLIR   | 2,652 / 431  | 8,948 / 1,567 |
+| M3FD   | 2,395 / 401  | 7,617 / 1,259 |
+| MFAD   | 1,555 / 366  | 4,782 / 1,138 |
+| **Overall** | **36,211 / 2,988** | **115,611 / 9,384** |
 
 ### LLVIP-REC
 
 A four-attribute referring-expression benchmark built on LLVIP (8,754 train / 436 test images, no image-level overlap).
 
-| Attribute Subset | Train Queries | Test Queries | Total | Avg. Words |
-|:--|--:|--:|--:|--:|
-| App | 6,645 | 342 | 6,987 | 13.93 |
-| App+Pose | 6,662 | 358 | 7,020 | 17.18 |
-| App+Loc | 6,712 | 314 | 7,026 | 17.57 |
-| Full | 6,713 | 319 | 7,032 | 20.40 |
-| **Overall** | **26,732** | **1,333** | **28,065** | **17.28** |
+| Subset | Queries <sub>(train / test)</sub> | Total | Avg. words |
+|:-------|----------------------------------:|------:|-----------:|
+| App     | 6,645 / 342 | 6,987 | 13.93 |
+| App+Pose| 6,662 / 358 | 7,020 | 17.18 |
+| App+Loc | 6,712 / 314 | 7,026 | 17.57 |
+| Full    | 6,713 / 319 | 7,032 | 20.40 |
+| **Overall** | **26,732 / 1,333** | **28,065** | **17.28** |
 
 <p align="center">
 <img src="assets/dataset_overview.png" width="70%" alt="Dataset overview" />
@@ -94,14 +94,19 @@ A four-attribute referring-expression benchmark built on LLVIP (8,754 train / 43
 | RGB-Only Baseline | 53.14 | 23.24 |
 | Dual-Stream Concat | 66.41 | **32.90** |
 | ViPT (CVPR'23) | 53.40 | 23.69 |
+| **Intra-encoder** | | |
 | PEAFusion-Intra | 54.84 | 24.13 |
 | UMFNet-Intra | 57.75 | 27.04 |
 | **Intra-GeoNull (Ours)** | 60.79 | 27.86 |
+| **Encoder-exit** | | |
 | PEAFusion-Exit | 52.16 | 22.77 |
 | UMFNet-Exit | 58.69 | 27.24 |
 | DualVision-Exit | 65.42 | 32.63 |
 | **Exit-GeoNull (Ours)** | **66.79** | 32.79 |
+| **Cascade** | | |
 | **Cascade-GeoNull (Ours)** | 66.11 | 32.63 |
+
+<sub>Bold = best per column. ↑ higher is better.</sub>
 
 ### Referring Expression Comprehension — LLVIP-REC Acc@0.5 (%)
 
@@ -110,14 +115,19 @@ A four-attribute referring-expression benchmark built on LLVIP (8,754 train / 43
 | RGB-Only Baseline | 71.64 | 71.79 | 79.94 | 84.64 | 76.74 |
 | Dual-Stream Concat | 69.88 | 74.58 | 82.48 | 84.95 | 77.72 |
 | ViPT (CVPR'23) | 71.64 | 74.58 | 80.25 | 83.07 | 77.19 |
+| **Intra-encoder** | | | | | |
 | PEAFusion-Intra | 71.93 | 70.95 | 82.17 | 83.70 | 76.89 |
 | UMFNet-Intra | 72.22 | 74.30 | 83.12 | 82.45 | 77.79 |
 | **Intra-GeoNull (Ours)** | 71.93 | **74.86** | 82.17 | 85.58 | 78.39 |
+| **Encoder-exit** | | | | | |
 | PEAFusion-Exit | 71.05 | 71.51 | 77.71 | 84.64 | 75.99 |
 | UMFNet-Exit | 71.64 | 73.46 | 77.71 | 85.58 | 76.89 |
 | DualVision-Exit | 69.88 | 73.18 | 83.12 | 84.64 | 77.42 |
 | **Exit-GeoNull (Ours)** | **75.44** | 72.35 | 83.12 | **86.21** | **78.99** |
+| **Cascade** | | | | | |
 | **Cascade-GeoNull (Ours)** | 73.39 | 74.02 | **83.76** | 85.89 | **78.99** |
+
+<sub>Bold = best per column. Metric: Acc@0.5 (%).</sub>
 
 <p align="center">
 <img src="assets/pareto_bubble.png" width="72%" alt="Accuracy-latency Pareto" />
