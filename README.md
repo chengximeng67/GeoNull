@@ -167,6 +167,9 @@ GeoNull/
 ## ⚙️ Installation
 
 ```bash
+git clone https://github.com/chengximeng67/GeoNull.git
+cd GeoNull
+
 conda create -n geonull python=3.10 -y
 conda activate geonull
 

@@ -12,7 +12,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
 ]
 
-# 完整环境见 requirements.txt (含 torch / flash-attn 等需按 CUDA 版本安装的包)
+# Full environment: requirements.txt (torch / flash-attn must match your CUDA version)
 dependencies = ["transformers==4.57.1", "tokenizers==0.22.0", "safetensors==0.6.2",
     "accelerate==1.5.2", "deepspeed==0.15.4", "peft==0.12.0",
     "numpy>=1.25,<2", "scipy>=1.10.0", "einops", "timm>=1.0.11",
